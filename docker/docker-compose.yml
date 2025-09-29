@@ -1,0 +1,42 @@
+version: "3.9"
+name: YOUR_PROJECT_NAME # write your project name "container".
+services:
+  app:
+    image: php:8.2-fpm
+    container_name: "${COMPOSE_PROJECT_NAME}-application"
+    volumes:
+      - ./src:/var/www/html
+    networks:
+      - app_network # change network name # change network name
+
+  mysql:
+    image: mysql
+    container_name: "${COMPOSE_PROJECT_NAME}-mysql"
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: 123
+    ports:
+      - "3306:3306"
+    volumes:
+      - db_data:/var/lib/mysql
+    networks:
+      - app_network # change network name
+
+  nginx:
+    image: nginx
+    container_name: "${COMPOSE_PROJECT_NAME}-nginx"
+    ports:
+      - "8080:80"
+    volumes:
+      - ../src:/var/www/html
+      - ../nginx/default.conf:/etc/nginx/conf.d/default.conf
+    depends_on:
+      - app
+    networks:
+      - app_network # change network name
+      
+networks:
+  app_network: # change network name
+
+volumes:
+  db_data:
